@@ -5,36 +5,56 @@
 
 <h1 class="mb-3">Add a course</h1>
 
-<form asp-action="Create" method="post" class="card card-body" style="max-width:36rem">
+<div class="row g-4">
+    <div class="col-lg-6">
+        <form asp-action="Create" method="post" class="card card-body">
 
-    <div class="mb-3">
-        <label asp-for="Code" class="form-label"></label>
-        <input asp-for="Code" class="form-control" />
-        <span asp-validation-for="Code" class="text-danger"></span>
+            <div class="mb-3">
+                <label asp-for="Code" class="form-label"></label>
+                <input asp-for="Code" class="form-control" />
+                <span asp-validation-for="Code" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Term" class="form-label"></label>
+                <input asp-for="Term" class="form-control" />
+                <span asp-validation-for="Term" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+            </div>
+
+            <div>
+                <button type="submit" class="btn btn-primary">Save</button>
+                <a asp-action="Index" class="btn btn-link">Cancel</a>
+            </div>
+        </form>
     </div>
 
-    <div class="mb-3">
-        <label asp-for="Title" class="form-label"></label>
-        <input asp-for="Title" class="form-control" />
-        <span asp-validation-for="Title" class="text-danger"></span>
+    <div class="col-lg-6">
+        <div class="card card-body tips-card">
+            <h2 class="h5 mb-3">Before you save</h2>
+            <ul class="mb-3">
+                <li><strong>Code:</strong> capital letters, then optional digits, such as <code>ITEC101</code>. Each code can be used once.</li>
+                <li><strong>Title:</strong> the full course name.</li>
+                <li><strong>Term:</strong> for example <code>1st Sem 2026-2027</code>.</li>
+                <li><strong>Description:</strong> a sentence or two about what you learned.</li>
+            </ul>
+            <p class="mb-0">
+                Images, GIFs and YouTube links go on the <strong>projects</strong> of this course.
+                Save the course first, then use <strong>Add a project</strong> on its Edit page.
+            </p>
+        </div>
     </div>
-
-    <div class="mb-3">
-        <label asp-for="Term" class="form-label"></label>
-        <input asp-for="Term" class="form-control" />
-        <span asp-validation-for="Term" class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="Description" class="form-label"></label>
-        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
-    </div>
-
-    <div>
-        <button type="submit" class="btn btn-primary">Save</button>
-        <a asp-action="Index" class="btn btn-link">Cancel</a>
-    </div>
-</form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

@@ -1,41 +1,91 @@
 ﻿@model Course
 @{
     ViewData["Title"] = "Edit a course";
+    var projects = ViewBag.Projects as List<Project>;
+    var pictures = ViewBag.Pictures as Dictionary<long, List<ProjectImage>>;
 }
 
 <h1 class="mb-3">Edit a course</h1>
 
-<form asp-action="Edit" method="post" class="card card-body" style="max-width:36rem">
-    <input type="hidden" asp-for="CourseId" />
+<div class="row g-4">
+    <div class="col-lg-6">
+        <form asp-action="Edit" method="post" class="card card-body">
+            <input type="hidden" asp-for="CourseId" />
 
-    <div class="mb-3">
-        <label asp-for="Code" class="form-label"></label>
-        <input asp-for="Code" class="form-control" />
-        <span asp-validation-for="Code" class="text-danger"></span>
+            <div class="mb-3">
+                <label asp-for="Code" class="form-label"></label>
+                <input asp-for="Code" class="form-control" />
+                <span asp-validation-for="Code" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Term" class="form-label"></label>
+                <input asp-for="Term" class="form-control" />
+                <span asp-validation-for="Term" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+            </div>
+
+            <div>
+                <button type="submit" class="btn btn-primary">Save</button>
+                <a asp-action="Index" class="btn btn-link">Cancel</a>
+            </div>
+        </form>
     </div>
 
-    <div class="mb-3">
-        <label asp-for="Title" class="form-label"></label>
-        <input asp-for="Title" class="form-control" />
-        <span asp-validation-for="Title" class="text-danger"></span>
-    </div>
+    <div class="col-lg-6">
+        <h2 class="h5 mb-3">Projects in this course</h2>
 
-    <div class="mb-3">
-        <label asp-for="Term" class="form-label"></label>
-        <input asp-for="Term" class="form-control" />
-        <span asp-validation-for="Term" class="text-danger"></span>
-    </div>
+        @if (projects == null || projects.Count == 0)
+        {
+            <p class="text-muted">No projects in this course yet.</p>
+        }
+        else
+        {
+            foreach (var project in projects)
+            {
+                var videoId = System.Text.RegularExpressions.Regex.Match(
+                    project.VideoUrl ?? "", @"(?:v=|youtu\.be/|shorts/)([A-Za-z0-9_-]{11})").Groups[1].Value;
+                var images = new List<ProjectImage>();
+                if (pictures != null && pictures.ContainsKey(project.ProjectId))
+                {
+                    images = pictures[project.ProjectId];
+                }
 
-    <div class="mb-3">
-        <label asp-for="Description" class="form-label"></label>
-        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
-    </div>
+                <div class="card card-body mb-3">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <strong>@project.Title</strong>
+                        <a href="/editor/projects/Edit/@project.ProjectId" class="btn btn-sm btn-outline-secondary text-nowrap">Edit links and images</a>
+                    </div>
 
-    <div>
-        <button type="submit" class="btn btn-primary">Save</button>
-        <a asp-action="Index" class="btn btn-link">Cancel</a>
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        @foreach (var image in images)
+                        {
+                            <img src="@image.Url" alt="@project.Title" class="thumb" />
+                        }
+                        @if (videoId != "")
+                        {
+                            <a href="@project.VideoUrl" target="_blank" rel="noopener" title="Open the video">
+                                <img src="https://img.youtube.com/vi/@videoId/mqdefault.jpg" alt="Video" class="thumb" />
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+        }
+
+        <a href="/editor/projects/Create?courseId=@Model.CourseId" class="btn btn-primary">Add a project</a>
     </div>
-</form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

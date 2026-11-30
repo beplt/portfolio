@@ -1,5 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Npgsql;
@@ -13,7 +13,7 @@ namespace portfolio.Controllers;
 [Route("editor/projects/[action]/{id?}")]
 public class EditorProjectsController : Controller
 {
-    // Regex rule 2: each image URL must be an http or https link with no spaces.
+    // Regex rule: each image URL must be an http or https link with no spaces.
     private const string ImageUrlPattern = @"^https?://\S+$";
 
     private readonly ProjectRepository _projects;
@@ -36,11 +36,11 @@ public class EditorProjectsController : Controller
         return View(await _projects.GetAllAsync());
     }
 
-    // GET /editor/projects/Create : an empty form.
-    public async Task<IActionResult> Create()
+    // GET /editor/projects/Create : an empty form, with the course chosen when it comes from a course page.
+    public async Task<IActionResult> Create(long? courseId)
     {
         await FillCoursesAsync();
-        return View(new ProjectForm());
+        return View(new ProjectForm { CourseId = courseId ?? 0 });
     }
 
     // POST /editor/projects/Create : the form was submitted.

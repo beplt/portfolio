@@ -54,14 +54,26 @@ public class EditorCoursesController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // GET /editor/courses/Edit/5 : the form, filled with course 5.
-    public async Task<IActionResult> Edit(long id)
+    // GET /editor/courses/Edit/5 : the form, filled with course 5, and its projects on the side.
+    public async Task<IActionResult> Edit(long id,
+        [FromServices] ProjectRepository projects,
+        [FromServices] ProjectImageRepository images)
     {
         var course = await _courses.GetByIdAsync(id);
         if (course == null)
         {
             return NotFound();
         }
+
+        var courseProjects = await projects.GetByCourseAsync(id);
+        var pictures = new Dictionary<long, List<ProjectImage>>();
+        foreach (var project in courseProjects)
+        {
+            pictures[project.ProjectId] = await images.GetByProjectAsync(project.ProjectId);
+        }
+
+        ViewBag.Projects = courseProjects;
+        ViewBag.Pictures = pictures;
         return View(course);
     }
 

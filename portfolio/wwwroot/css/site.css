@@ -644,3 +644,45 @@ footer.footer {
         padding: 3rem 1.5rem;
     }
 }
+.thumb {
+    width: 96px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1.5px rgba(232, 98, 26, .35);
+}
+/* ── Centered single-card pages (project forms, delete pages, sign-in) ── */
+main:has(> form.card[style*="max-width"]) > h1,
+main:has(> div.card[style*="max-width"]) > h1 {
+    text-align: center;
+}
+
+    main:has(> form.card[style*="max-width"]) > h1::after,
+    main:has(> div.card[style*="max-width"]) > h1::after {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+form.card[style*="max-width"],
+div.card[style*="max-width"] {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* ── Tips card beside the Add course form ── */
+.tips-card {
+    background: var(--cream);
+    box-shadow: 0 10px 34px rgba(26,39,68,.08), 0 0 0 1.5px rgba(232,98,26,.3);
+}
+
+    .tips-card li {
+        margin-bottom: .5rem;
+    }
+
+    .tips-card code {
+        color: var(--orange);
+        background: #fff;
+        padding: .1rem .4rem;
+        border-radius: 8px;
+    }
