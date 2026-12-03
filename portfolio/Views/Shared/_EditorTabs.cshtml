@@ -1,0 +1,7 @@
+@{
+    var current = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+}
+<div class="chip-row editor-tabs">
+    <a href="/editor/courses" class="filter-pill@(current == "EditorCourses" ? " active" : "")">Courses</a>
+    <a href="/editor/projects" class="filter-pill@(current == "EditorProjects" ? " active" : "")">Projects</a>
+</div>

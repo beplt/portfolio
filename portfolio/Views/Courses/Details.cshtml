@@ -1,29 +1,33 @@
-﻿@model CourseDetails
+@model CourseDetails
 @{
     ViewData["Title"] = Model.Course.Title;
+    ViewData["Banner"] = Model.Course.Title;
+    ViewData["BannerEyebrow"] = Model.Course.Code + (string.IsNullOrWhiteSpace(Model.Course.Term) ? "" : " · " + Model.Course.Term);
+    ViewData["BannerSub"] = Model.Course.Description ?? "";
 }
 
-<h1 class="mb-1">@Model.Course.Title</h1>
-<p class="text-muted">@Model.Course.Code · @(Model.Course.Term ?? "")</p>
-<p>@(Model.Course.Description ?? "")</p>
+@section BannerActions {
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a asp-controller="EditorProjects" asp-action="Create" asp-route-courseId="@Model.Course.CourseId" class="btn btn-primary">+ Add a project</a>
+    }
+}
 
-<h2 class="h5 mt-4">Projects</h2>
-@if (Model.Projects.Count == 0)
+<h2 class="section-title mt-2">Projects</h2>
+@if (Model.Cards.Count == 0)
 {
-    <p>No projects in this course yet.</p>
+    <p class="text-muted">No projects in this course yet.</p>
 }
 else
 {
-    <div class="list-group">
-        @foreach (var project in Model.Projects)
+    <div class="row g-4">
+        @foreach (var item in Model.Cards)
         {
-            <a asp-controller="Projects" asp-action="Details" asp-route-id="@project.ProjectId"
-               class="list-group-item list-group-item-action">
-                <strong>@project.Title</strong>
-                <div class="text-muted small">@(project.Summary ?? "")</div>
-            </a>
+            <div class="col-md-4">
+                <partial name="_ProjectCard" model="item" />
+            </div>
         }
     </div>
 }
 
-<a asp-action="Index" class="btn btn-link px-0 mt-3">Back to courses</a>
+<a asp-action="Index" class="btn btn-outline-primary btn-sm mt-4">← Back to courses</a>

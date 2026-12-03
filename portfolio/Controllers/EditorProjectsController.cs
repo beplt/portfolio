@@ -1,4 +1,4 @@
-﻿using System.Text.RegularExpressions;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -153,14 +153,14 @@ public class EditorProjectsController : Controller
             .ToList();
     }
 
-    // Checks every image URL, line by line, with Regex.IsMatch.
+    // Checks every image URL, one by one, with Regex.IsMatch.
     private void CheckImageUrls(List<string> urls)
     {
         for (var i = 0; i < urls.Count; i++)
         {
             if (!Regex.IsMatch(urls[i], ImageUrlPattern))
             {
-                ModelState.AddModelError("ImageUrls", $"Line {i + 1} is not a valid image link. It must start with http:// or https://.");
+                ModelState.AddModelError("ImageUrls", $"Link {i + 1} is not a valid image link. It must start with http:// or https://.");
             }
         }
     }

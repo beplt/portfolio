@@ -1,4 +1,14 @@
-﻿<!DOCTYPE html>
+@{
+    // Which page are we on? Used to highlight the current nav pill.
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string Active(params string[] names) =>
+        names.Contains(controller, StringComparer.OrdinalIgnoreCase) ? " active" : "";
+
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var loginError = TempData["LoginError"] as string;
+    var here = Context.Request.Path + Context.Request.QueryString;
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -14,34 +24,54 @@
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">portfolio</a>
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index" aria-label="portfolio">P<span class="brand-o">O</span>RTFOLI<span class="brand-o">O</span></a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                    <ul class="navbar-nav flex-grow-1 align-items-sm-center gap-1 py-2 py-sm-0">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link nav-pill@(Active("Home"))" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Courses" asp-action="Index">Courses</a>
+                            <a class="nav-link nav-pill@(Active("Courses"))" asp-area="" asp-controller="Courses" asp-action="Index">Courses</a>
                         </li>
-                        @if (User.Identity?.IsAuthenticated == true)
+                        <li class="nav-item">
+                            <a class="nav-link nav-pill@(Active("Projects"))" asp-area="" asp-controller="Projects" asp-action="Index">Projects</a>
+                        </li>
+                        @if (signedIn)
                         {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" href="/editor/courses">Editor</a>
-                            </li>
-                            <li class="nav-item ms-sm-auto">
+                            <li class="nav-item ms-sm-auto d-flex align-items-center gap-2">
+                                <a class="nav-link nav-pill@(Active("EditorCourses", "EditorProjects"))" href="/editor/courses">Manage</a>
                                 <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                                    <button type="submit" class="btn btn-link nav-link text-dark">Sign out</button>
+                                    <button type="submit" class="nav-link nav-pill nav-pill-orange">Sign out</button>
                                 </form>
                             </li>
                         }
                         else
                         {
-                            <li class="nav-item ms-sm-auto">
-                                <a class="nav-link text-dark" href="/login">Editor sign-in</a>
+                            <li class="nav-item dropdown ms-sm-auto">
+                                <button type="button" id="signinToggle" class="btn btn-primary signin-btn"
+                                        data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+                                        data-signin-open="@(loginError != null ? "true" : "false")">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path></svg>
+                                    Editor sign-in
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-end signin-menu">
+                                    <div class="signin-head">✦ Editor sign-in</div>
+                                    <form asp-controller="Account" asp-action="Login" method="post" class="signin-body">
+                                        <input type="hidden" name="failUrl" value="@here" />
+                                        @if (loginError != null)
+                                        {
+                                            <div class="signin-error">@loginError</div>
+                                        }
+                                        <label for="navPassword" class="form-label">Password</label>
+                                        <input type="password" id="navPassword" name="password" class="form-control mb-3"
+                                               placeholder="Enter the editor password" autocomplete="current-password" />
+                                        <button type="submit" class="btn btn-primary w-100">Sign in</button>
+                                    </form>
+                                </div>
                             </li>
                         }
                     </ul>
@@ -50,6 +80,25 @@
         </nav>
     </header>
     <div class="container">
+        @if (ViewData["Banner"] is string bannerTitle)
+        {
+            <section class="page-banner">
+                <span class="sparkle sp-a"></span>
+                <span class="sparkle sp-b"></span>
+                <span class="sparkle sp-c"></span>
+                <div class="page-banner-body">
+                    <p class="hero-eyebrow">✦ @(ViewData["BannerEyebrow"] ?? "Portfolio") ✦</p>
+                    <h1>@bannerTitle</h1>
+                    @if (ViewData["BannerSub"] is string bannerSub && bannerSub != "")
+                    {
+                        <p class="banner-sub">@bannerSub</p>
+                    }
+                </div>
+                <div class="page-banner-actions">
+                    @await RenderSectionAsync("BannerActions", required: false)
+                </div>
+            </section>
+        }
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
@@ -57,7 +106,7 @@
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2026 - portfolio
+            ✦ &copy; 2026 - portfolio ✦
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Authentication;
@@ -25,16 +25,23 @@ public class AccountController : Controller
         return View();
     }
 
-    // POST /login : check the password and sign in.
+    // POST /login : check the password and sign in (from the header dropdown or from the /login page).
     [HttpPost("login")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Login(string password, string? returnUrl = null)
+    public async Task<IActionResult> Login(string password, string? returnUrl = null, string? failUrl = null)
     {
         // The real password comes from User Secrets, never from a file in the repository.
         var expected = _config["Editor:Password"];
 
         if (string.IsNullOrEmpty(expected) || !SamePassword(password, expected))
         {
+            // The header dropdown sends failUrl: go back to the same page and re-open the dropdown with a message.
+            if (!string.IsNullOrEmpty(failUrl) && Url.IsLocalUrl(failUrl))
+            {
+                TempData["LoginError"] = "Wrong password. Try again.";
+                return LocalRedirect(failUrl);
+            }
+
             ModelState.AddModelError("", "Wrong password.");
             ViewBag.ReturnUrl = returnUrl;
             return View();

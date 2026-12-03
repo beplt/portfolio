@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using portfolio.Data;
 using portfolio.Models;
 
@@ -9,11 +9,13 @@ public class CoursesController : Controller
 {
     private readonly CourseRepository _courses;
     private readonly ProjectRepository _projects;
+    private readonly ProjectImageRepository _images;
 
-    public CoursesController(CourseRepository courses, ProjectRepository projects)
+    public CoursesController(CourseRepository courses, ProjectRepository projects, ProjectImageRepository images)
     {
         _courses = courses;
         _projects = projects;
+        _images = images;
     }
 
     // GET /Courses : every course.
@@ -31,10 +33,24 @@ public class CoursesController : Controller
             return NotFound();
         }
 
+        var projects = await _projects.GetByCourseAsync(id);
+        var cards = new List<FeaturedProject>();
+        foreach (var project in projects)
+        {
+            var images = await _images.GetByProjectAsync(project.ProjectId);
+            cards.Add(new FeaturedProject
+            {
+                Project = project,
+                CourseCode = course.Code,
+                CoverUrl = images.FirstOrDefault()?.Url
+            });
+        }
+
         var details = new CourseDetails
         {
             Course = course,
-            Projects = await _projects.GetByCourseAsync(id)
+            Projects = projects,
+            Cards = cards
         };
         return View(details);
     }

@@ -1,4 +1,4 @@
-﻿@model ProjectForm
+@model ProjectForm
 
 <div class="mb-3">
     <label asp-for="CourseId" class="form-label">Course</label>
@@ -49,7 +49,15 @@
 </div>
 
 <div class="mb-3">
-    <label asp-for="ImageUrls" class="form-label">Image links, one per line</label>
+    <label class="form-label">Image links</label>
+
+    @* The rows below are built by project-form.js. The textarea is the hidden field that carries them to the server. *@
+    <div id="image-rows" class="image-rows"></div>
+    <button type="button" id="add-image" class="add-image-btn">
+        <span class="add-image-plus" aria-hidden="true">+</span>
+        <span>Add another image</span>
+    </button>
+
     <textarea asp-for="ImageUrls" class="form-control" rows="5"></textarea>
-    <span asp-validation-for="ImageUrls" class="text-danger"></span>
+    <span asp-validation-for="ImageUrls" class="text-danger d-block"></span>
 </div>

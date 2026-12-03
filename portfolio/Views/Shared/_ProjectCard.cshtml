@@ -1,0 +1,17 @@
+@model FeaturedProject
+@{
+    var coverClass = Model.CoverUrl == null ? "project-cover no-cover" : "project-cover";
+}
+<a asp-controller="Projects" asp-action="Details" asp-route-id="@Model.Project.ProjectId" class="project-card">
+    <div class="@coverClass">
+        @if (Model.CoverUrl != null)
+        {
+            <img src="@Model.CoverUrl" alt="@Model.Project.Title" />
+        }
+    </div>
+    <div class="project-info">
+        <span class="project-tag">@Model.CourseCode</span>
+        <h3>@Model.Project.Title</h3>
+        <p>@(Model.Project.Summary ?? "")</p>
+    </div>
+</a>

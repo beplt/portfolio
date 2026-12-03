@@ -1,0 +1,37 @@
+@model ProjectsIndexViewModel
+@{
+    ViewData["Title"] = "Projects";
+    ViewData["Banner"] = "My projects";
+    ViewData["BannerEyebrow"] = "Everything I built";
+    ViewData["BannerSub"] = Model.Items.Count == 1 ? "1 project" : Model.Items.Count + " projects";
+}
+
+@section BannerActions {
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a asp-controller="EditorProjects" asp-action="Create" asp-route-courseId="@Model.SelectedCourseId" class="btn btn-primary">+ Add a project</a>
+    }
+}
+
+<div class="chip-row filter-row mb-4">
+    <a asp-action="Index" class="filter-pill@(Model.SelectedCourseId == null ? " active" : "")">All</a>
+    @foreach (var course in Model.Courses)
+    {
+        <a asp-action="Index" asp-route-courseId="@course.CourseId"
+           class="filter-pill@(Model.SelectedCourseId == course.CourseId ? " active" : "")">@course.Code</a>
+    }
+</div>
+
+@if (Model.Items.Count == 0)
+{
+    <p class="text-muted">No projects here yet.</p>
+}
+
+<div class="row g-4">
+    @foreach (var item in Model.Items)
+    {
+        <div class="col-md-4">
+            <partial name="_ProjectCard" model="item" />
+        </div>
+    }
+</div>

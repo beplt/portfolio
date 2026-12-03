@@ -1,4 +1,4 @@
-﻿@model HomeViewModel
+@model HomeViewModel
 @{
     ViewData["Title"] = "Home";
 }
@@ -6,6 +6,11 @@
 <section class="hero">
     <span class="hero-orb orb-1"></span>
     <span class="hero-orb orb-2"></span>
+    <span class="sparkle sp-a"></span>
+    <span class="sparkle sp-b"></span>
+    <span class="sparkle sp-c"></span>
+    <span class="sparkle sp-d"></span>
+    <span class="sparkle sp-e"></span>
     <div class="hero-body">
         <p class="hero-eyebrow">✦ My portfolio ✦</p>
         <h1 class="hero-title">Hi, I'm <span>Arwen</span>.</h1>
@@ -44,19 +49,11 @@
     @foreach (var item in Model.Featured)
     {
         <div class="col-md-4">
-            <a asp-controller="Projects" asp-action="Details" asp-route-id="@item.Project.ProjectId" class="project-card">
-                <div class="project-cover">
-                    @if (item.CoverUrl != null)
-                    {
-                        <img src="@item.CoverUrl" alt="@item.Project.Title" />
-                    }
-                </div>
-                <div class="project-info">
-                    <span class="project-tag">@item.CourseCode</span>
-                    <h3>@item.Project.Title</h3>
-                    <p>@(item.Project.Summary ?? "")</p>
-                </div>
-            </a>
+            <partial name="_ProjectCard" model="item" />
         </div>
     }
+</div>
+
+<div class="mt-4">
+    <a asp-controller="Projects" asp-action="Index" class="btn btn-outline-primary">See all projects →</a>
 </div>
